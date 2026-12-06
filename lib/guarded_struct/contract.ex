@@ -43,8 +43,10 @@ defmodule GuardedStruct.Contract do
   - `@callback info() :: t()`: the using module's values.
   - `__using__/1`: the using module becomes an implementation (`@behaviour`), its options are
     built with the contract's `builder/1` while it compiles (a value the derives refuse is a
-    `CompileError` that names the field), and it gets `info/0`. Elixir's behaviour check warns
-    about a callback it does not define.
+    `CompileError` that names the field), and it gets `info/0`, overridable (`super/0` gives the
+    translated values). Elixir's behaviour check warns about a callback it does not define.
+  - `__contract_values__/0` on the using module: the built struct as written, untranslated, a
+    constant. A registry that matches a module by its key reads it, so a lookup runs no gettext.
 
   ## Text
 
@@ -52,7 +54,7 @@ defmodule GuardedStruct.Contract do
   wrapped in `Gettext.Macros.gettext_noop_with_backend/2` with the block's `gettext:` backend, so
   `mix gettext.extract` finds it in the using module, and `info/0` returns it translated with
   `Gettext.dgettext/3` in the default domain, in the caller's locale. Fields inside a `sub_field`
-  (and lists of them, `structs: true`) work the same. Gettext is the using project's dependency:
+  (and lists of them, `structs: true`) and in a `conditional_field`'s branches work the same. Gettext is the using project's dependency:
   this module only writes the calls.
   """
 
@@ -74,8 +76,13 @@ defmodule GuardedStruct.Contract do
                                    __ENV__
                                  )
 
+      @doc false
+      def __contract_values__, do: @__guarded_contract_info__
+
       @impl unquote(contract)
       def info, do: unquote(info_body(backend, paths))
+
+      defoverridable info: 0
     end
   end
 

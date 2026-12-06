@@ -61,3 +61,64 @@ defmodule GuardedStructTest.UntranslatedContract do
     callback :run, [input :: term()], :ok
   end
 end
+
+defmodule GuardedStructTest.ContractNeeds do
+  @moduledoc false
+
+  def connection?(name, %{kind: :connection} = value), do: {:ok, name, value}
+  def connection?(name, value), do: {:error, name, value}
+
+  def extension?(name, %{kind: :extension} = value), do: {:ok, name, value}
+  def extension?(name, value), do: {:error, name, value}
+end
+
+defmodule GuardedStructTest.KindBase do
+  @moduledoc false
+  use Spark.Dsl.Fragment, of: GuardedStruct
+  import GuardedStruct, only: [guardedstruct: 2]
+
+  guardedstruct gettext: GuardedStructTest.Gettext do
+    field :key, String.t(), enforce: true, derives: "validate(string, not_empty)"
+    field :label, String.t(), enforce: true, translate: true
+  end
+end
+
+defmodule GuardedStructTest.TemplateContract do
+  @moduledoc false
+  use GuardedStruct, fragments: [GuardedStructTest.KindBase]
+
+  guardedstruct do
+    conditional_field :needs, any(), structs: true, default: [] do
+      sub_field :needs, struct(), validator: {GuardedStructTest.ContractNeeds, :connection?} do
+        field :kind, atom(), enforce: true
+        field :name, String.t(), enforce: true, translate: true
+        field :connection_kind, String.t(), enforce: true
+      end
+
+      sub_field :needs, struct(), validator: {GuardedStructTest.ContractNeeds, :extension?} do
+        field :kind, atom(), enforce: true
+        field :name, String.t(), enforce: true, translate: true
+        field :app, atom(), enforce: true
+      end
+    end
+
+    callback :draft, [], map()
+  end
+end
+
+defmodule GuardedStructTest.Templates.Post do
+  @moduledoc false
+  use GuardedStructTest.TemplateContract,
+    key: "post",
+    label: "Risky action",
+    needs: [
+      %{kind: :connection, name: "Send it", connection_kind: "bearer"},
+      %{kind: :extension, name: "Yes, do it", app: :mishka_blog}
+    ]
+
+  @impl true
+  def draft, do: %{}
+
+  @impl true
+  def info, do: %{super() | key: "post!"}
+end

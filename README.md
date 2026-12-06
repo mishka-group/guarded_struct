@@ -410,7 +410,26 @@ end
 MyApp.CardClasses.Risk.info().confirm.title
 ```
 
-A wrong value (`tone: :blue`) fails the build at the `use` line, a missing callback gets Elixir's behaviour warning, and `translate: true` text comes back from `info/0` in the caller's locale. Contracts are plain modules; an Ash resource refuses `callback`.
+A wrong value (`tone: :blue`) fails the build at the `use` line, a missing callback gets Elixir's behaviour warning, and `translate: true` text comes back from `info/0` in the caller's locale. Contracts are plain modules; an Ash resource refuses `callback`. Fields several contracts share go in a Spark fragment:
+
+```elixir
+defmodule MyApp.Kind do
+  use Spark.Dsl.Fragment, of: GuardedStruct
+  import GuardedStruct, only: [guardedstruct: 2]
+
+  guardedstruct gettext: MyApp.Gettext do
+    field :key, String.t(), enforce: true
+    field :label, String.t(), enforce: true, translate: true
+  end
+end
+
+defmodule MyApp.CardClass do
+  use GuardedStruct, fragments: [MyApp.Kind]
+  guardedstruct do
+    callback :claims?, [facts :: map()], boolean()
+  end
+end
+```
 
 ### 🪝 Custom validators / sanitizers
 

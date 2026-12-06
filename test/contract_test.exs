@@ -251,4 +251,52 @@ defmodule GuardedStructTest.ContractTest do
       refute GuardedStruct.Info.contract?(GuardedStructTest.AshResources.Manual)
     end
   end
+
+  describe "values, fragments and conditional fields" do
+    test "__contract_values__/0 is the built struct, untranslated, in any locale" do
+      Gettext.with_locale(GuardedStructTest.Gettext, "de", fn ->
+        assert CardClasses.Risk.__contract_values__().label == "Risky action"
+        assert CardClasses.Risk.info().label == "Riskante Aktion"
+      end)
+    end
+
+    test "a fragment's fields and gettext backend join the contract" do
+      assert Enum.sort(GuardedStruct.Info.fields(GuardedStructTest.TemplateContract)) == [
+               :key,
+               :label,
+               :needs
+             ]
+
+      assert {:error, _errors} = GuardedStructTest.TemplateContract.builder(%{label: "x"})
+      assert GuardedStruct.Info.contract?(GuardedStructTest.TemplateContract)
+    end
+
+    test "each conditional_field branch builds its own struct, and its text is translated" do
+      Gettext.with_locale(GuardedStructTest.Gettext, "de", fn ->
+        [connection, extension] = GuardedStructTest.Templates.Post.info().needs
+
+        assert %{kind: :connection, name: "Senden", connection_kind: "bearer"} = connection
+        assert %{kind: :extension, name: "Ja, ausführen", app: :mishka_blog} = extension
+        refute Map.has_key?(connection, :app)
+      end)
+    end
+
+    test "a wrong branch fails the build" do
+      assert_raise CompileError, ~r/does not fit/, fn ->
+        compile("""
+        defmodule GuardedStructTest.ContractMoreTest.BadNeed do
+          use GuardedStructTest.TemplateContract,
+            key: "bad", label: "Bad", needs: [%{kind: :connection, name: "No kind"}]
+          def draft, do: %{}
+        end
+        """)
+      end
+    end
+
+    test "info/0 is overridable and super/0 gives the translated values" do
+      Gettext.with_locale(GuardedStructTest.Gettext, "de", fn ->
+        assert %{key: "post!", label: "Riskante Aktion"} = GuardedStructTest.Templates.Post.info()
+      end)
+    end
+  end
 end

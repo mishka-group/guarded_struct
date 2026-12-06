@@ -5,11 +5,12 @@ defmodule GuardedStruct.Transformers.GenerateContract do
   # its `@callback`s, `info/0`'s callback, `__contract__/0` and the `__using__/1` its plugins
   # call. A contract is a plain module with its own `builder/1`, so an Ash resource or a block
   # that moves its struct with `module:` cannot be one, and text to translate needs a contract
-  # and a backend: those mistakes stop the build here.
+  # and a backend: those mistakes stop the build here. A `conditional_field`'s branches share its
+  # name, so their translate paths are its own.
 
   use Spark.Dsl.Transformer
 
-  alias GuardedStruct.Dsl.{Callback, Field, SubField}
+  alias GuardedStruct.Dsl.{Callback, ConditionalField, Field, SubField}
   alias GuardedStruct.Transformers.Codegen
   alias Spark.Dsl.Transformer
 
@@ -43,17 +44,17 @@ defmodule GuardedStruct.Transformers.GenerateContract do
   end
 
   defp translate_paths(entities, prefix) do
-    Enum.flat_map(entities, fn
-      %Field{translate: true, name: name} ->
-        [Enum.reverse([name | prefix])]
-
-      %SubField{name: name} = sub ->
-        translate_paths(sub.fields ++ sub.sub_fields, [name | prefix])
-
-      _entity ->
-        []
+    entities
+    |> Enum.flat_map(fn
+      %Field{translate: true, name: name} -> [Enum.reverse([name | prefix])]
+      %SubField{name: name} = sub -> translate_paths(children(sub), [name | prefix])
+      %ConditionalField{} = conditional -> translate_paths(children(conditional), prefix)
+      _entity -> []
     end)
+    |> Enum.uniq()
   end
+
+  defp children(parent), do: parent.fields ++ parent.sub_fields ++ parent.conditional_fields
 
   defp problem(%{ash?: true, callbacks: [%Callback{name: name} | _]}),
     do:
