@@ -15,7 +15,7 @@ defmodule GuardedStruct.Transformers.GenerateSubFieldModules do
   def transform(dsl_state) do
     parent = Transformer.get_persisted(dsl_state, :module)
     module_opt = Transformer.get_option(dsl_state, [:guardedstruct], :module)
-    entities = Transformer.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
 
     base_module =
       case module_opt do

@@ -5,6 +5,7 @@ defmodule GuardedStruct.Transformers.ParseCoreKeys do
 
   alias GuardedStruct.Derive.{OpEvaluator, Parser}
   alias GuardedStruct.Dsl.{ConditionalField, Field, SubField, VirtualField}
+  alias GuardedStruct.Transformers.Codegen
   alias Spark.Dsl.Transformer
 
   @impl true
@@ -15,7 +16,7 @@ defmodule GuardedStruct.Transformers.ParseCoreKeys do
 
   @impl true
   def transform(dsl_state) do
-    entities = Transformer.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
     new_entities = Enum.map(entities, &parse/1)
 
     {:ok,

@@ -604,6 +604,16 @@ defmodule GuardedStruct.Transformers.Codegen do
   end
 
   @doc """
+  The section's entities that describe data (fields, sub_fields, conditional_fields): every
+  entity but a `callback`, which only a contract reads.
+  """
+  def field_entities(dsl_state) do
+    dsl_state
+    |> Spark.Dsl.Transformer.get_entities([:guardedstruct])
+    |> Enum.reject(&is_struct(&1, GuardedStruct.Dsl.Callback))
+  end
+
+  @doc """
   Every entity of `entities` followed by the entities nested in it, depth first:
   the fields, sub_fields and conditional_fields of each sub_field and conditional_field.
   """

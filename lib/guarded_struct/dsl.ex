@@ -35,7 +35,46 @@ defmodule GuardedStruct.Dsl do
       structs: [type: {:or, [:atom, :boolean]}],
       hint: [type: :string],
       priority: [type: :boolean],
+      translate: [
+        type: :boolean,
+        doc:
+          "The field holds text a person reads. In a contract (a block with a `callback`), " <>
+            "a literal string given for it is marked for extraction with the block's " <>
+            "`gettext` backend, and `info/0` returns it translated at call time."
+      ],
       doc: @field_doc
+    ]
+  }
+
+  @callback_entity %Spark.Dsl.Entity{
+    name: :callback,
+    target: GuardedStruct.Dsl.Callback,
+    describe: """
+    A function every module that uses this one must define. A block with at least one
+    `callback` is a contract: the module gets the `@callback`s, an `info/0` callback, and a
+    `__using__/1` that builds the using module's values with `builder/1` when that module
+    compiles, so a wrong value fails the build. A contract is a plain module: an Ash resource
+    refuses `callback` and `translate`.
+    """,
+    examples: [
+      "callback :claims?, [facts :: map()], boolean()",
+      "callback :unmet, [counts :: map(), options :: map()], :succeeded | :failed, optional: true"
+    ],
+    args: [:name, :args, :returns],
+    schema: [
+      name: [type: :atom, required: true, doc: "The function's name."],
+      args: [
+        type: :quoted,
+        required: true,
+        doc: "The argument types, as a list of typespecs (`[facts :: map()]`); `[]` for none."
+      ],
+      returns: [type: :quoted, required: true, doc: "The typespec of what it returns."],
+      optional: [
+        type: :boolean,
+        default: false,
+        doc: "Listed in `@optional_callbacks`: a using module may leave it out."
+      ],
+      doc: [type: :string, doc: "The callback's `@doc`."]
     ]
   }
 
@@ -238,6 +277,12 @@ defmodule GuardedStruct.Dsl do
             "`sanitize/2` clause. An op no module serves raises `ArgumentError`, and a module " <>
             "that raises fails the field with a `:sanitize` error."
       ],
+      gettext: [
+        type: :atom,
+        doc:
+          "The Gettext backend that translates the `translate: true` fields of a contract. " <>
+            "The using module's strings are extracted to it, in its default domain."
+      ],
       json: [
         type: :boolean,
         default: false,
@@ -259,7 +304,14 @@ defmodule GuardedStruct.Dsl do
             "by hand. No-op outside the Ash extension."
       ]
     ],
-    entities: [@field, @virtual_field, @dynamic_field, @sub_field, @conditional_field]
+    entities: [
+      @field,
+      @virtual_field,
+      @dynamic_field,
+      @sub_field,
+      @conditional_field,
+      @callback_entity
+    ]
   }
 
   use Spark.Dsl.Extension,
@@ -268,7 +320,8 @@ defmodule GuardedStruct.Dsl do
       GuardedStruct.Transformers.ParseDerive,
       GuardedStruct.Transformers.ParseCoreKeys,
       GuardedStruct.Transformers.GenerateSubFieldModules,
-      GuardedStruct.Transformers.GenerateBuilder
+      GuardedStruct.Transformers.GenerateBuilder,
+      GuardedStruct.Transformers.GenerateContract
     ],
     verifiers: [
       GuardedStruct.Verifiers.VerifyValidatorMFA,

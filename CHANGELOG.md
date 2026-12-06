@@ -1,3 +1,11 @@
+# Changelog for GuardedStruct 0.1.12
+
+- A block with a `callback` is a contract for plugin modules (`GuardedStruct.Contract`): it gets the `@callback`s (`optional: true` ones in `@optional_callbacks`), an `info/0` callback and a `__using__/1`. `use MyContract, key: "risk", label: "Risky action"` makes a module an implementation: its values are built with the contract's `builder/1` while it compiles (a value the derives refuse is a `CompileError` at the `use` line), and `info/0` returns the struct. Nested values go in `sub_field`s, so one contract replaces a behaviour of one-line callbacks
+- `translate: true` on a field and `gettext:` on the block: a contract's text is marked for `mix gettext.extract` in the using module and `info/0` returns it in the caller's locale, inside `sub_field`s and lists of them too. Gettext stays the using project's dependency
+- `GuardedStruct.Info.callbacks/1` and `contract?/1`
+- A `callback` or `translate` in an Ash resource, a contract with `module:`, `translate` without a `callback` or a `gettext:` backend, a callback named `info` and a callback declared twice fail to compile with `Spark.Error.DslError`
+- The lock is on the newest Hex releases: `ash` 3.39.2, `ecto` 3.15.0, `igniter` 0.8.6 and `yaml_elixir` 2.13.0 (dev and test only); `gettext` 1.1 is a test dependency
+
 # Changelog for GuardedStruct 0.1.11
 
 - The lock is on the newest Hex releases: `ex_doc` 0.40.5 and `rewrite` 1.3.1 (dev and test only)

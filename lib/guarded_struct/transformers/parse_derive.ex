@@ -5,6 +5,7 @@ defmodule GuardedStruct.Transformers.ParseDerive do
 
   alias GuardedStruct.Derive.{Extension, OpEvaluator, OpParamValidator, Parser}
   alias GuardedStruct.Dsl.{ConditionalField, Field, SubField, VirtualField}
+  alias GuardedStruct.Transformers.Codegen
   alias Spark.Dsl.Transformer
 
   @impl true
@@ -15,7 +16,7 @@ defmodule GuardedStruct.Transformers.ParseDerive do
   @impl true
   def transform(dsl_state) do
     module = Transformer.get_persisted(dsl_state, :module)
-    entities = Transformer.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
     ctx = %{module: module, op_opts: op_opts(dsl_state, module)}
 
     {new_entities, warnings} =
