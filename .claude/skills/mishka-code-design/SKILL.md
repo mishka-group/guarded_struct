@@ -16,6 +16,7 @@ Mishka code follows one shape across its repos. New code should look like it was
    - Does Phoenix or LiveView, including `Phoenix.LiveView.JS`, already do it?
 
    Write new code only for what none of them does, and say in your report that you checked.
+   Before you add a file or a module, find its place in one that exists. Read `references/refactor.md` when you refactor, when a change seems to need new files, or when a library is shaped into a framework others extend: service modules become resource actions, registries merge into one, constant behaviours become guarded_struct contracts, plus the layout steps, the permission sweep, live_session links and the gotchas of mechanical moves.
 3. **Read the docs for the tools you touch.** That means the relevant Ash guides in `deps/ash/documentation` (and AshOban's, Spark's), the OTP design principles, Elixir's anti-patterns pages, and LiveView's security model when you touch LiveView. The owner's rule is "without knowledge do not do anything". A guess that ignores what the library offers costs a rewrite later.
 
 ## Where to read the code
