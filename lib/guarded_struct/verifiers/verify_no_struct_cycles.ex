@@ -4,11 +4,12 @@ defmodule GuardedStruct.Verifiers.VerifyNoStructCycles do
   use Spark.Dsl.Verifier
 
   alias GuardedStruct.Dsl.{ConditionalField, Field, SubField}
+  alias GuardedStruct.Transformers.Codegen
 
   @impl true
   def verify(dsl_state) do
     module = Spark.Dsl.Verifier.get_persisted(dsl_state, :module)
-    entities = Spark.Dsl.Verifier.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
 
     walk(module, entities, MapSet.new([module]))
     :ok

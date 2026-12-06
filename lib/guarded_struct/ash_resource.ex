@@ -160,7 +160,8 @@ defmodule GuardedStruct.AshResource do
       GuardedStruct.Transformers.ParseCoreKeys,
       GuardedStruct.Transformers.GenerateAshValidator,
       GuardedStruct.Transformers.GenerateSubFieldModules,
-      GuardedStruct.Transformers.AutoWireAshChange
+      GuardedStruct.Transformers.AutoWireAshChange,
+      GuardedStruct.Transformers.GenerateContract
     ],
     verifiers: [
       GuardedStruct.Verifiers.VerifyValidatorMFA,

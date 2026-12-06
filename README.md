@@ -378,6 +378,59 @@ field :email, String.t(), enforce: true, doc: "Where the receipts go."
 
 `doc: false` leaves a field out of the table. Your own `@typedoc` above `guardedstruct do` wins, and your `@moduledoc` is never changed.
 
+### 🧩 Plugin contracts
+
+A block with a `callback` is a contract: the shape of what a plugin module declares, plus the functions it must define. A plugin `use`s it with its values, which are checked while it compiles:
+
+```elixir
+defmodule MyApp.CardClass do
+  use GuardedStruct
+
+  guardedstruct gettext: MyApp.Gettext do
+    field :key, String.t(), enforce: true, derives: "validate(string, max_len=80)"
+    field :label, String.t(), enforce: true, translate: true
+    field :tone, atom(), enforce: true, derives: "validate(enum=Atom[amber::rose])"
+
+    sub_field :confirm, struct() do
+      field :title, String.t(), enforce: true, translate: true
+    end
+
+    callback :claims?, [facts :: map()], boolean()
+  end
+end
+
+defmodule MyApp.CardClasses.Risk do
+  use MyApp.CardClass, key: "risk", label: "Risky action", tone: :rose,
+    confirm: %{title: "Approve this risky action?"}
+
+  @impl true
+  def claims?(facts), do: Map.get(facts, :risky, false)
+end
+
+MyApp.CardClasses.Risk.info().confirm.title
+```
+
+A wrong value (`tone: :blue`) fails the build at the `use` line, a missing callback gets Elixir's behaviour warning, and `translate: true` text comes back from `info/0` in the caller's locale. Contracts are plain modules; an Ash resource refuses `callback`. Fields several contracts share go in a Spark fragment:
+
+```elixir
+defmodule MyApp.Kind do
+  use Spark.Dsl.Fragment, of: GuardedStruct
+  import GuardedStruct, only: [guardedstruct: 2]
+
+  guardedstruct gettext: MyApp.Gettext do
+    field :key, String.t(), enforce: true
+    field :label, String.t(), enforce: true, translate: true
+  end
+end
+
+defmodule MyApp.CardClass do
+  use GuardedStruct, fragments: [MyApp.Kind]
+  guardedstruct do
+    callback :claims?, [facts :: map()], boolean()
+  end
+end
+```
+
 ### 🪝 Custom validators / sanitizers
 
 ```elixir

@@ -61,6 +61,19 @@ defmodule GuardedStruct.Info do
     module.__fields__() |> Enum.map(&(Map.get(&1, :name) || &1.pattern)) |> Enum.uniq()
   end
 
+  @doc """
+  Return the `callback` entities of a contract (`GuardedStruct.Contract`), in declaration
+  order, or `[]` for a module that is not one.
+  """
+  def callbacks(module) do
+    module
+    |> Spark.Dsl.Extension.get_entities([:guardedstruct])
+    |> Enum.filter(&is_struct(&1, GuardedStruct.Dsl.Callback))
+  end
+
+  @doc "Whether `module` is a contract: its block declares at least one `callback`."
+  def contract?(module), do: callbacks(module) != []
+
   @doc "Return the list of enforced field names."
   def enforce_keys(module), do: module.enforce_keys()
 

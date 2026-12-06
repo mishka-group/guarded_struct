@@ -14,7 +14,7 @@ defmodule GuardedStruct.Verifiers.VerifyValidatorMFA do
   @impl true
   def verify(dsl_state) do
     module = Verifier.get_persisted(dsl_state, :module)
-    entities = Verifier.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
 
     case entities |> Codegen.all_entities() |> Enum.reduce([], &check_validator/2) do
       [] ->

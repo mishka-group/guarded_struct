@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+
+msgid "Risky action"
+msgstr "Riskante Aktion"
+
+msgid "Approve this risky action?"
+msgstr "Diese riskante Aktion freigeben?"
+
+msgid "Yes, do it"
+msgstr "Ja, ausführen"
+
+msgid "Send it"
+msgstr "Senden"

@@ -8,7 +8,7 @@ defmodule GuardedStruct.Transformers.GenerateBuilder do
 
   @impl true
   def transform(dsl_state) do
-    entities = Transformer.get_entities(dsl_state, [:guardedstruct])
+    entities = Codegen.field_entities(dsl_state)
 
     block_enforce = Transformer.get_option(dsl_state, [:guardedstruct], :enforce, false)
     opaque? = Transformer.get_option(dsl_state, [:guardedstruct], :opaque, false)
