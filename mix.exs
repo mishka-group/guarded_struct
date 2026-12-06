@@ -176,6 +176,7 @@ defmodule GuardedStruct.MixProject do
       # tested when jason: true is opted into; the lib itself doesn't depend
       # on Jason — Code.ensure_loaded?(Jason.Encoder) gates the @derive.
       {:jason, "~> 1.4", only: [:dev, :test]},
+      {:gettext, "~> 1.1", only: :test},
 
       # test env
       {:email_checker, "~> 0.2.4", optional: true, only: :test},
