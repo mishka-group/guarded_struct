@@ -6,6 +6,7 @@
 - A contract's using module gets `__contract_values__/0`, the built struct untranslated (a constant: a registry matches keys with it and runs no gettext), and its `info/0` is overridable (`super/0` gives the translated values)
 - `translate: true` works in a `conditional_field`'s branches too, so a list whose items take one of several shapes (`conditional_field :needs, any(), structs: true`) is checked branch by branch and translated
 - The fields several blocks share go in a Spark fragment: `use Spark.Dsl.Fragment, of: GuardedStruct` plus `import GuardedStruct, only: [guardedstruct: 2]`, then `use GuardedStruct, fragments: [MyApp.Base]`; the fragment's fields come after the block's own
+- `using: {module, function}` on a contract's block: the function gets the `use` options as written and returns code every implementing module also gets (`use Jido.Action, ...`), so a plugin that is also something else still writes one `use` line
 - A `callback` or `translate` in an Ash resource, a contract with `module:`, `translate` without a `callback` or a `gettext:` backend, a callback named `info` and a callback declared twice fail to compile with `Spark.Error.DslError`
 - The lock is on the newest Hex releases: `ash` 3.39.2, `ecto` 3.15.0, `igniter` 0.8.6 and `yaml_elixir` 2.13.0 (dev and test only); `gettext` 1.1 is a test dependency
 

@@ -45,6 +45,9 @@ defmodule GuardedStruct.Contract do
     built with the contract's `builder/1` while it compiles (a value the derives refuse is a
     `CompileError` that names the field), and it gets `info/0`, overridable (`super/0` gives the
     translated values). Elixir's behaviour check warns about a callback it does not define.
+  - The code the block's `using: {module, function}` returns, given the `use` options as written,
+    when it names one: a contract whose plugins are also something else (a `Jido.Action`, a
+    `Phoenix.Component`) adds that `use` there, so a plugin still writes one line.
   - `__contract_values__/0` on the using module: the built struct as written, untranslated, a
     constant. A registry that matches a module by its key reads it, so a lookup runs no gettext.
 
@@ -64,11 +67,12 @@ defmodule GuardedStruct.Contract do
   """
   @spec using(module(), Macro.t()) :: Macro.t()
   def using(contract, opts) when is_list(opts) do
-    %{gettext: backend, translate: paths} = contract.__contract__()
+    %{gettext: backend, translate: paths} = facts = contract.__contract__()
     marked = mark(opts, paths, backend)
 
     quote do
       unquote(require_gettext(backend))
+      unquote(extra(facts[:using], opts))
       @behaviour unquote(contract)
       @__guarded_contract_info__ GuardedStruct.Contract.build!(
                                    unquote(contract),
@@ -130,6 +134,9 @@ defmodule GuardedStruct.Contract do
     do: Map.update!(map, key, &at(&1, rest, translate))
 
   defp at(other, _path, _translate), do: other
+
+  defp extra(nil, _opts), do: nil
+  defp extra({module, function}, opts), do: apply(module, function, [opts])
 
   defp require_gettext(nil), do: nil
   defp require_gettext(_backend), do: quote(do: require(Gettext.Macros))

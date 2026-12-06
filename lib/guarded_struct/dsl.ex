@@ -283,6 +283,13 @@ defmodule GuardedStruct.Dsl do
           "The Gettext backend that translates the `translate: true` fields of a contract. " <>
             "The using module's strings are extracted to it, in its default domain."
       ],
+      using: [
+        type: {:tuple, [:atom, :atom]},
+        doc:
+          "`{module, function}` of a contract: the function is given the `use` options as " <>
+            "written (a keyword list) and returns the quoted code every implementing module " <>
+            "also gets, such as `use Jido.Action, name: ...`."
+      ],
       json: [
         type: :boolean,
         default: false,

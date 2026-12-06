@@ -122,3 +122,31 @@ defmodule GuardedStructTest.Templates.Post do
   @impl true
   def info, do: %{super() | key: "post!"}
 end
+
+defmodule GuardedStructTest.ActionContract do
+  @moduledoc false
+  use GuardedStruct
+
+  guardedstruct using: {__MODULE__, :also} do
+    field :key, String.t(), enforce: true, derives: "validate(string, not_empty)"
+    callback :run, [input :: map()], map()
+  end
+
+  @doc false
+  def also(opts) do
+    name = "action_" <> Keyword.fetch!(opts, :key)
+
+    quote do
+      @doc false
+      def action_name, do: unquote(name)
+    end
+  end
+end
+
+defmodule GuardedStructTest.Actions.Echo do
+  @moduledoc false
+  use GuardedStructTest.ActionContract, key: "echo"
+
+  @impl true
+  def run(input), do: input
+end

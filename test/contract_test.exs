@@ -122,6 +122,19 @@ defmodule GuardedStructTest.ContractTest do
   end
 
   describe "the DSL refuses" do
+    test "using without a callback" do
+      assert_raise Spark.Error.DslError, ~r/`using` works only in a contract/, fn ->
+        compile("""
+        defmodule GuardedStructTest.ContractTest.UsingNoCallback do
+          use GuardedStruct
+          guardedstruct using: {__MODULE__, :also} do
+            field :key, String.t()
+          end
+        end
+        """)
+      end
+    end
+
     test "translate without a callback" do
       assert_raise Spark.Error.DslError, ~r/`translate` works only in a contract/, fn ->
         compile("""
@@ -253,6 +266,12 @@ defmodule GuardedStructTest.ContractTest do
   end
 
   describe "values, fragments and conditional fields" do
+    test "a contract's using function adds its code to every implementing module" do
+      assert GuardedStructTest.Actions.Echo.action_name() == "action_echo"
+      assert GuardedStructTest.Actions.Echo.info().key == "echo"
+      assert GuardedStructTest.Actions.Echo.run(%{a: 1}) == %{a: 1}
+    end
+
     test "__contract_values__/0 is the built struct, untranslated, in any locale" do
       Gettext.with_locale(GuardedStructTest.Gettext, "de", fn ->
         assert CardClasses.Risk.__contract_values__().label == "Risky action"

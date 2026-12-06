@@ -35,6 +35,7 @@ defmodule GuardedStruct.Transformers.GenerateContract do
       ash?: GuardedStruct.AshResource in Transformer.get_persisted(dsl_state, :extensions, []),
       moved?: Transformer.get_option(dsl_state, [:guardedstruct], :module) != nil,
       gettext: Transformer.get_option(dsl_state, [:guardedstruct], :gettext),
+      using: Transformer.get_option(dsl_state, [:guardedstruct], :using),
       callbacks:
         dsl_state
         |> Transformer.get_entities([:guardedstruct])
@@ -68,6 +69,9 @@ defmodule GuardedStruct.Transformers.GenerateContract do
   defp problem(%{moved?: true, callbacks: [%Callback{name: name} | _]}),
     do: {[:callback, name], "a contract cannot set `module:`: its own module is the struct"}
 
+  defp problem(%{callbacks: [], using: {_module, _function}}),
+    do: {[:using], "`using` works only in a contract: add a `callback` to the block"}
+
   defp problem(%{callbacks: [], translate: [path | _]}),
     do: {[:field | path], "`translate` works only in a contract: add a `callback` to the block"}
 
@@ -91,7 +95,7 @@ defmodule GuardedStruct.Transformers.GenerateContract do
   end
 
   defp contract_ast(facts, callbacks) do
-    contract = Map.take(facts, [:gettext, :translate])
+    contract = Map.take(facts, [:gettext, :translate, :using])
 
     optional =
       for %Callback{optional: true, name: name, args: args} <- callbacks, do: {name, length(args)}

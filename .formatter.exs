@@ -36,6 +36,7 @@ spark_locals_without_parens = [
   sub_field: 3,
   translate: 1,
   type: 1,
+  using: 1,
   validate_derive: 1,
   validator: 1,
   validator: 2,
