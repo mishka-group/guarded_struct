@@ -1,7 +1,7 @@
 defmodule GuardedStruct.MixProject do
   use Mix.Project
 
-  @version "0.1.11"
+  @version "0.1.12"
   @source_url "https://github.com/mishka-group/guarded_struct"
 
   def project do
@@ -184,7 +184,7 @@ defmodule GuardedStruct.MixProject do
       {:ex_phone_number, "~> 0.4.11", optional: true, only: :test},
       {:sweet_xml,
        github: "kbrw/sweet_xml", branch: "master", override: true, optional: true, only: :test},
-      {:igniter, "~> 0.8.0", only: [:dev, :test]},
+      {:igniter, "~> 0.9.0", only: [:dev, :test]},
       {:ash, "~> 3.36", only: [:dev, :test]},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
 

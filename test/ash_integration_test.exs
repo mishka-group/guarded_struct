@@ -369,7 +369,9 @@ defmodule GuardedStructTest.AshIntegrationTest do
 
     test "atomic/3 with a plain attribute value: returns {:atomic, sanitized_map}" do
       changeset =
-        Ash.Changeset.for_create(UserAuto, :create, %{email: "  Alice@X.IO  "})
+        UserAuto
+        |> Ash.Changeset.for_create(:create, %{email: "ok@x.com"})
+        |> Map.put(:attributes, %{email: "  Alice@X.IO  "})
 
       assert {:atomic, atomic_map} =
                GuardedStruct.AshResource.Change.atomic(changeset, [], %{})

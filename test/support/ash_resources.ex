@@ -608,3 +608,61 @@ defmodule GuardedStructTest.AshResources.WithNestedDefaults do
     attribute :contact, :term, public?: true
   end
 end
+
+defmodule GuardedStructTest.AshResources.ClearableAccount do
+  @moduledoc """
+  Resource whose actions clear an attribute guardedstruct does not guard, with
+  a literal: `atomic_update(:token, expr(nil))` atomic and with
+  `require_atomic? false`, and `set_attribute(:token, nil)` atomic. Ash itself
+  drops `set_attribute(:token, nil)` with `require_atomic? false` on a record
+  whose copy already holds nil, so that one is left out.
+  """
+  use Ash.Resource,
+    domain: GuardedStructTest.Support.TestDomain,
+    data_layer: Ash.DataLayer.Ets,
+    extensions: [GuardedStruct.AshResource]
+
+  ets do
+    private? true
+  end
+
+  guardedstruct do
+    auto_wire true
+
+    field :email, :string, derives: "sanitize(trim, downcase) validate(string, email_r)"
+  end
+
+  actions do
+    defaults [:read, :destroy]
+    create :create, accept: [:email, :token, :note]
+
+    update :update do
+      accept [:email, :token, :note]
+    end
+
+    update :clear_with_atomic_update do
+      change atomic_update(:token, expr(nil))
+    end
+
+    update :clear_with_set_attribute do
+      change set_attribute(:token, nil)
+    end
+
+    update :clear_with_atomic_update_imperative do
+      require_atomic? false
+      change atomic_update(:token, expr(nil))
+    end
+
+    update :update_imperative do
+      require_atomic? false
+      accept [:email, :token, :note]
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id
+    attribute :email, :string, public?: true
+    attribute :token, :string, public?: true
+    attribute :note, :string, public?: true, constraints: [trim?: false]
+  end
+end
