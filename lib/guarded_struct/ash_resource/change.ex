@@ -51,6 +51,14 @@ defmodule GuardedStruct.AshResource.Change do
 
   No `require_atomic? false` flag is needed on update / destroy actions.
 
+  ## What the change writes
+
+  Both paths set again only the guarded fields whose value the pipeline
+  changed or filled in. Every other attribute stays as the action set it,
+  in `changeset.attributes` or in `changeset.atomics`, so an action's own
+  `change atomic_update(:token, expr(nil))` still clears `:token` on a
+  record whose loaded copy already holds `nil`.
+
   ## Bulk operations
 
       Ash.bulk_create(input_list, MyApp.User, :create,
@@ -147,14 +155,16 @@ defmodule GuardedStruct.AshResource.Change do
 
   # Imperative change path — `change/3`. `force_change_attribute` is fine
   # here because Ash's non-atomic pipeline reads attributes from the
-  # changeset before issuing SQL.
+  # changeset before issuing SQL. Only the guarded fields the pipeline
+  # changed are set again: Ash drops a forced value equal to the record in
+  # hand, so setting every attribute again would undo an action's own clear
+  # (`atomic_update(:x, expr(nil))`) on a stale record.
   defp apply_pipeline(changeset) do
-    resource = changeset.resource
-    attrs = changeset.attributes
-
-    case resource.__guarded_change__(attrs) do
+    case changeset.resource.__guarded_change__(changeset.attributes) do
       {:ok, transformed_attrs} ->
-        force_change_attributes(changeset, transformed_attrs)
+        transformed_attrs
+        |> guarded_changes(changeset.attributes, changeset.resource)
+        |> then(&force_change_attributes(changeset, &1))
 
       {:error, errs} when is_list(errs) ->
         add_guarded_errors(changeset, maybe_filter_required(errs, changeset.action_type))
@@ -170,13 +180,9 @@ defmodule GuardedStruct.AshResource.Change do
 
     case resource.__guarded_change__(input_attrs) do
       {:ok, transformed_attrs} ->
-        atomic_map = Map.take(transformed_attrs, Map.keys(input_attrs))
-
-        if map_size(atomic_map) == 0 do
-          :ok
-        else
-          {:atomic, atomic_map}
-        end
+        transformed_attrs
+        |> guarded_changes(input_attrs, resource)
+        |> atomic_result()
 
       {:error, errs} when is_list(errs) ->
         errs = maybe_filter_required(errs, changeset.action_type)
@@ -200,6 +206,19 @@ defmodule GuardedStruct.AshResource.Change do
     do: Enum.reject(errs, &(Map.get(&1, :action) == :required_fields))
 
   defp maybe_filter_required(errs, _), do: errs
+
+  # The guarded fields whose value the pipeline changed or filled in. Every
+  # other key stays as the action set it, in `attributes` or in `atomics`.
+  defp guarded_changes(transformed_attrs, input_attrs, resource) do
+    guarded = resource.__guarded_field_name_set__()
+
+    Map.filter(transformed_attrs, fn {key, value} ->
+      MapSet.member?(guarded, key) and Map.fetch(input_attrs, key) !== {:ok, value}
+    end)
+  end
+
+  defp atomic_result(atomic_map) when map_size(atomic_map) == 0, do: :ok
+  defp atomic_result(atomic_map), do: {:atomic, atomic_map}
 
   defp force_change_attributes(changeset, attrs),
     do: apply(Ash.Changeset, :force_change_attributes, [changeset, attrs])
