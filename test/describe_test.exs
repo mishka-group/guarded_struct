@@ -54,7 +54,7 @@ defmodule GuardedStructTest.DescribeTest do
     with_operand = [:tag, :clamp, :default_when_nil, :default_when_empty, :each]
 
     for op <- Registry.sanitize_ops(), op not in with_operand do
-      assert {op, %{say: say}} = {op, Info.describe(:sanitize, op)}
+      assert {^op, %{say: say}} = {op, Info.describe(:sanitize, op)}
       assert String.length(say) > 3
     end
   end
