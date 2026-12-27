@@ -30,6 +30,10 @@ defmodule GuardedStruct.Derive.Extension.Transformers.Codegen do
     validator_clauses = Enum.map(validators, &validator_clause/1)
     sanitizer_clauses = Enum.map(sanitizers, &sanitizer_clause/1)
 
+    describe_clauses =
+      Enum.map(validators, &describe_clause(:validate, &1)) ++
+        Enum.map(sanitizers, &describe_clause(:sanitize, &1))
+
     quote do
       def __validators__, do: unquote(validator_names)
       def __sanitizers__, do: unquote(sanitizer_names)
@@ -40,6 +44,11 @@ defmodule GuardedStruct.Derive.Extension.Transformers.Codegen do
 
       unquote_splicing(sanitizer_clauses)
       def __sanitize__(input, _op), do: input
+
+      @doc false
+      unquote_splicing(describe_clauses)
+      def describe(_kind, _op), do: nil
+      defoverridable describe: 2
     end
   end
 
@@ -61,6 +70,12 @@ defmodule GuardedStruct.Derive.Extension.Transformers.Codegen do
       def __sanitize__(input, unquote(name)) do
         unquote(fun_ast).(input)
       end
+    end
+  end
+
+  defp describe_clause(kind, %{name: name, describe: describe}) do
+    quote do
+      def describe(unquote(kind), unquote(name)), do: unquote(Macro.escape(describe))
     end
   end
 

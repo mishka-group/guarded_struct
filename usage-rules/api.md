@@ -38,6 +38,7 @@ GuardedStruct.Validate.partial(MyApp.User, %{nickname: "ok"})
 | Function | Result |
 |---|---|
 | `Info.describe(mod)` | One-shot map: `module`, `keys`, `enforce_keys`, `conditional_keys`, `fields`, `options`. |
+| `Info.describe(kind, op, modules \\ [])` | What a `:sanitize` or `:validate` op does: a map with any of `say`, `format`, `pattern`, `enum`, `min`, `max`. `modules` are derive extensions or derive modules asked for ops of their own. |
 | `Info.fields(mod)` | Field names in declaration order (the declared regex patterns for a pattern-keyed module). |
 | `Info.fields_meta(mod)` | Alias for `mod.__fields__()`. |
 | `Info.field(mod, name)` | O(1) lookup via `__field_meta__/1`; a pattern-keyed module answers with the first pattern that matches the name. |

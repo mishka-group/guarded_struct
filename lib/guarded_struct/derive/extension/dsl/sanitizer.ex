@@ -1,10 +1,11 @@
 defmodule GuardedStruct.Derive.Extension.Dsl.Sanitizer do
   @moduledoc false
 
-  defstruct [:name, :fun, :__spark_metadata__]
+  defstruct [:name, :fun, :describe, :__spark_metadata__]
 
   @type t :: %__MODULE__{
           name: atom(),
-          fun: term()
+          fun: term(),
+          describe: String.t() | map() | nil
         }
 end

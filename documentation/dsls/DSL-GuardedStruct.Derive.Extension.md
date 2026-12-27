@@ -53,7 +53,11 @@ any GuardedStruct module that has this extension wired in.
 |------|------|---------|------|
 | [`name`](#derives-validator-name){: #derives-validator-name .spark-required} | `atom` |  | Op name. Used as `validate(<name>)` in derive strings. |
 | [`fun`](#derives-validator-fun){: #derives-validator-fun .spark-required} | `any` |  | Single-arg function. Return value semantics:   * `true` — input passes   * `false` — input fails (default error message)   * `{:error, field, action, message}` — explicit error   * any other value — used as the validated (coerced) output |
+### Options
 
+| Name | Type | Default | Docs |
+|------|------|---------|------|
+| [`describe`](#derives-validator-describe){: #derives-validator-describe } | `String.t \| map` |  | What the op does, in a few words, or a map of `GuardedStruct.Info.describe/3`'s answer (`%{say: "a slug", pattern: "^[a-z-]+$"}`). |
 
 
 
@@ -81,7 +85,11 @@ the input.
 |------|------|---------|------|
 | [`name`](#derives-sanitizer-name){: #derives-sanitizer-name .spark-required} | `atom` |  | Op name. Used as `sanitize(<name>)` in derive strings. |
 | [`fun`](#derives-sanitizer-fun){: #derives-sanitizer-fun .spark-required} | `any` |  | Single-arg function. Return value replaces the input. |
+### Options
 
+| Name | Type | Default | Docs |
+|------|------|---------|------|
+| [`describe`](#derives-sanitizer-describe){: #derives-sanitizer-describe } | `String.t \| map` |  | What the op does, in a few words, or a map of `GuardedStruct.Info.describe/3`'s answer (`%{say: "a slug", pattern: "^[a-z-]+$"}`). |
 
 
 

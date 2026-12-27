@@ -77,6 +77,19 @@ Return value replaces the input. Sanitizers run before validators. A sanitizer
 that raises fails the field with a `:sanitize` error instead of keeping the
 input, and the exception is logged with its stacktrace.
 
+## Saying what an op does
+
+`describe:` gives an op its words, for a schema or a help text that lists what a field does:
+
+```elixir
+sanitizer :shop_html, &MyApp.Scrubber.scrub/1, describe: "script, style and iframe removed"
+validator :sku, &MyApp.Sku.valid?/1, describe: %{say: "a stock number", pattern: "^[A-Z]{2}-[0-9]+$"}
+```
+
+`GuardedStruct.Info.describe(kind, op, modules)` answers it (`%{say: "script, style and iframe removed"}`), and
+every built-in op's own. A `sanitize_derive` or `validate_derive` module says it with an optional
+`describe(kind, op)` that answers words, a map, or `nil`.
+
 ## Compile-time shadow warning
 
 Declaring `validator :string` / `sanitizer :trim` shadows a built-in. The
