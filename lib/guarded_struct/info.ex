@@ -17,6 +17,7 @@ defmodule GuardedStruct.Info do
     `pattern_keyed?/1`
   * **Section-option shorthands** — `enforce?/1`, `opaque?/1`,
     `authorized_fields?/1`, `json?/1`, `error?/1`
+  * **Words** — `describe/3` says what a derive op does
   * **Navigation** — `sub_module/2`, `conditional_children/2`
 
   ## Example
@@ -40,6 +41,7 @@ defmodule GuardedStruct.Info do
       GuardedStruct.Info.sub_module(MyApp.User, :address) #=> MyApp.User.Address
   """
 
+  alias GuardedStruct.Derive.Describe
   alias GuardedStruct.Transformers.Codegen
 
   use Spark.InfoGenerator,
@@ -99,6 +101,32 @@ defmodule GuardedStruct.Info do
   def field?(module, name) when is_atom(name) do
     name in module.keys() or not is_nil(field(module, name))
   end
+
+  @doc """
+  What the `kind` op `op` of a derive string does, for a schema or a help text: a map with any of
+
+    * `:say` - a few words: for `:sanitize` what it did to the value (`"lowercased"`), for
+      `:validate` what the value is (`"a version such as 1.2.3"`)
+    * `:format`, `:pattern`, `:enum`, `:min`, `:max` - what a validator asks for, as JSON Schema names
+      it; `:min` and `:max` are a length for text and lists, a value for numbers
+
+  and an empty map when nothing is said. `op` is as `field/2` holds it under `:__derive_ops__`. An op that
+  is not built in is asked of `modules` in order: derive extensions
+  (`GuardedStruct.Derive.Extension`, their `describe:`) and `sanitize_derive` or `validate_derive`
+  modules, each with an optional `describe(kind, op)` that answers words, a map as above, or nil.
+
+      iex> GuardedStruct.Info.describe(:sanitize, :squish)
+      %{say: "spaces squished"}
+      iex> GuardedStruct.Info.describe(:validate, {:regex, "^[a-z]+$"})
+      %{pattern: "^[a-z]+$"}
+      iex> GuardedStruct.Info.describe(:validate, :uuid)
+      %{say: "a UUID", format: "uuid"}
+      iex> GuardedStruct.Info.describe(:sanitize, :not_an_op)
+      %{}
+  """
+  @spec describe(:sanitize | :validate, term(), [module()]) :: map()
+  def describe(kind, op, modules \\ []) when kind in [:sanitize, :validate],
+    do: Describe.describe(kind, op, modules)
 
   # ────────────────────────────────────────────────────────────────────────
   # Field-level lookups

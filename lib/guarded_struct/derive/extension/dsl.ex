@@ -28,6 +28,11 @@ defmodule GuardedStruct.Derive.Extension.Dsl do
           * `{:error, field, action, message}` — explicit error
           * any other value — used as the validated (coerced) output
         """
+      ],
+      describe: [
+        type: {:or, [:string, :map]},
+        doc:
+          "What the op does, in a few words, or a map of `GuardedStruct.Info.describe/3`'s answer (`%{say: \"a slug\", pattern: \"^[a-z-]+$\"}`)."
       ]
     ]
   }
@@ -51,6 +56,11 @@ defmodule GuardedStruct.Derive.Extension.Dsl do
         type: :quoted,
         required: true,
         doc: "Single-arg function. Return value replaces the input."
+      ],
+      describe: [
+        type: {:or, [:string, :map]},
+        doc:
+          "What the op does, in a few words, or a map of `GuardedStruct.Info.describe/3`'s answer (`%{say: \"a slug\", pattern: \"^[a-z-]+$\"}`)."
       ]
     ]
   }

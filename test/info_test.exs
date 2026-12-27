@@ -1,6 +1,8 @@
 defmodule GuardedStructTest.InfoTest do
   use ExUnit.Case, async: true
 
+  doctest GuardedStruct.Info
+
   alias GuardedStruct.Info
   alias GuardedStructTest.Fixtures.Info.{EverythingUser, HeadersMap}
   alias GuardedStructTest.Fixtures.PatternMap.MultiPattern

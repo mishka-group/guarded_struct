@@ -1,3 +1,7 @@
+# Changelog for GuardedStruct 0.1.13
+
+- `GuardedStruct.Info.describe/3` says what a derive op does, for a schema or a help text (`describe(:sanitize, :squish)` is `%{say: "spaces squished"}`, `describe(:validate, {:regex, "^[a-z]+$"})` is `%{pattern: "^[a-z]+$"}`). An op of your own says it with `describe:` on the `sanitizer` or `validator` of a derive extension, or with an optional `describe/2` on a `sanitize_derive` or `validate_derive` module
+
 # Changelog for GuardedStruct 0.1.12
 
 - A block with a `callback` is a contract for plugin modules (`GuardedStruct.Contract`): it gets the `@callback`s (`optional: true` ones in `@optional_callbacks`), an `info/0` callback and a `__using__/1`. `use MyContract, key: "risk", label: "Risky action"` makes a module an implementation: its values are built with the contract's `builder/1` while it compiles (a value the derives refuse is a `CompileError` at the `use` line), and `info/0` returns the struct. Nested values go in `sub_field`s, so one contract replaces a behaviour of one-line callbacks
